@@ -1,0 +1,45 @@
+baseURL: "https://devluke88.github.io/"
+locale: en-gb
+title: "Lukasz — Architecture, Code & AI"
+theme: PaperMod
+
+enableRobotsTXT: true
+enableGitInfo: true
+buildDrafts: false
+buildFuture: false
+
+pagination:
+  pagerSize: 10
+
+outputs:
+  home: [HTML, RSS, JSON]   # JSON is needed for search
+
+params:
+  env: production
+  author: Lukasz Nowakiewicz
+  description: "Notes on software architecture, code and AI."
+  defaultTheme: auto
+  ShowReadingTime: true
+  ShowPostNavLinks: true
+  ShowBreadCrumbs: true
+  ShowCodeCopyButtons: true
+  ShowToc: true
+  homeInfoParams:
+    Title: "Hi, I'm Lukasz Nowakiewicz 👋"
+    Content: "I'm a software engineer based in Oxfordshire, working in the healthcare domain and specialising in AWS. I focus on code quality and architecture, building high-quality, event-driven systems, and I'm currently exploring how AI is changing the way we design and build software."
+  socialIcons:
+    - name: github
+      url: "https://github.com/devluke88"
+    - name: linkedin
+      url: "https://www.linkedin.com/in/lukasz-n-a06844138/"
+
+menu:
+  main:
+    - { name: Blog,    url: /blog/,    weight: 10 }
+    - { name: Projects, url: /projects/, weight: 20 }
+    - { name: Search,   url: /search/,   weight: 30 }
+
+markup:
+  goldmark:
+    renderer:
+      unsafe: true
