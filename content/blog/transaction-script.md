@@ -2,19 +2,19 @@
 title: "Domain Logic Patterns: Transaction Script"
 date: 2026-12-22
 draft: true
-description: "This article describes the Transaction Script: a simple pattern that organises business logic into procedures, each handling one request and usually calling the database directly."
-tags: []
+description: "Organise business logic as one procedure per request. A simple pattern that suits proofs of concept and simple domains, with examples in Python, Go and TypeScript."
+tags: [architecture, design-patterns, ddd, python]
 ---
 
 ## Introduction
 
-There are many ways to structure a codebase, and the right one depends on the situation. We might be building a proof of concept (POC), working on an Minimum Viable Product (MVP) that may not be continued, or we might be a startup that just wants to get things done quickly. In these cases, a good first candidate is the Transaction Script.
+There are many ways to structure a codebase, and the right one depends on the situation. We might be building a proof of concept (POC), working on a Minimum Viable Product (MVP) that may not be continued, or we might be a startup that just wants to get things done quickly. In these cases, a good first candidate is the Transaction Script.
 
 Martin Fowler described this pattern in his book *Patterns of Enterprise Application Architecture*:
 
-> <i>Organizes business logic by procedures where each procedure handles a single request from the presentation.</i>
+> *Organizes business logic by procedures where each procedure handles a single request from the presentation.*
 
-It is usually used for simple use cases, where there is little validation and not much business logic. Scripts usually call the database directly or through a thin database layer. Let's dive into a practical example.
+It suits simple use cases with little validation and not much business logic. Scripts call the database directly or through a thin database layer. Let's dive into a practical example.
 
 ## Example: Points platform
 
@@ -45,8 +45,6 @@ Each endpoint calls one transaction script, and the script talks directly to the
 flowchart TB
     API["REST API / Controller"] --> TS["Transaction script<br/>e.g. debit_points()"] --> DB[(Database)]
 ```
-
-### 
 
 ### Implementation
 
@@ -82,9 +80,9 @@ TypeScript version coming soon.
 {{< /tab >}}
 {{< /tabs >}}
 
-#### API Layer / Controller
+#### API layer
 
-Our entrypoint is `main.py.` Each request is routed to the right transaction script.
+Our entrypoint is `main.py`. Each request is routed to the right transaction script.
 
 {{< tabs >}}
 {{< tab "Python" >}}
@@ -147,7 +145,7 @@ def debit_points_endpoint(account_id: str, request: DebitRequest, db: Db):
 {{< /tab >}}
 {{< /tabs >}}
 
-#### Transaction Script Action
+#### The transaction script
 
 All of our actions live in `src/actions/`, and each one is a transaction script. Let's look at `debit_points`: it validates the request and writes directly to the database, all in one function.
 
@@ -155,9 +153,6 @@ All of our actions live in `src/actions/`, and each one is a transaction script.
 {{< tab "Python" >}}
 ```python
 # src/actions/debit_points.py
-
-
-"""Debit Points action"""
 
 import sqlite3
 from datetime import UTC, datetime
@@ -202,7 +197,7 @@ def debit_points(
 {{< /tab >}}
 {{< tab "Go" >}}
 ```go
-// debit_points.go coming soon
+// debit_points.go: coming soon
 ```
 {{< /tab >}}
 {{< tab "TypeScript" >}}
@@ -214,7 +209,7 @@ def debit_points(
 
 ## Conclusion
 
-This works well when the business logic is simple: validate the input, apply a change, save it. That makes Transaction Script a good fit for a proof of concept, a supporting domain that won't change much, or ETL (Extract, Transform, Load) jobs.
+Transaction Script works well when the business logic is simple: validate the input, apply a change, save it. That makes it a good fit for a proof of concept, a supporting domain that won't change much, or ETL (Extract, Transform, Load) jobs.
 
 As the code grows, the pattern starts to show its limits. New feature requests and business rules end up as more conditions in each script, and logic gets copied between scripts. At that point, it's worth considering a different pattern.
 
