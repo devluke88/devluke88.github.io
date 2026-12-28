@@ -1,0 +1,11 @@
+.logo-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.logo-subtitle {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--secondary);
+}

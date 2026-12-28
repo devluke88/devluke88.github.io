@@ -1,0 +1,6 @@
+/* Let diagrams sit on the page background instead of PaperMod's code-block styling. */
+.post-content pre.mermaid {
+    background: none;
+    border: none;
+    text-align: center;
+}

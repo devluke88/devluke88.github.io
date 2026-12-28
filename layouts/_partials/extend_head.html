@@ -1,0 +1,80 @@
+{{- /*
+  Page-specific scripts. They live here, not in extend_footer.html, because
+  PaperMod caches the footer across pages (partialCached in baseof.html), so a
+  per-page check there is decided by whichever page happens to render first.
+*/ -}}
+
+{{- if in .RawContent "```mermaid" }}
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+
+  const html = document.documentElement;
+  const blocks = document.querySelectorAll("pre.mermaid");
+  blocks.forEach((el) => (el.dataset.source = el.textContent));
+
+  async function render() {
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: html.dataset.theme === "dark" ? "dark" : "default",
+    });
+    blocks.forEach((el) => {
+      el.removeAttribute("data-processed");
+      el.textContent = el.dataset.source;
+    });
+    await mermaid.run({ nodes: blocks });
+  }
+
+  render();
+  // Re-render when the PaperMod theme toggle switches light/dark.
+  new MutationObserver(render).observe(html, { attributes: true, attributeFilter: ["data-theme"] });
+</script>
+{{- end }}
+
+{{- if .HasShortcode "tabs" }}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const KEY = "code-tab-choice";
+    const groups = [...document.querySelectorAll(".code-tabs")];
+
+    // Show `label` in every group that has it; groups without it keep their current tab.
+    function select(label) {
+      groups.forEach((group) => {
+        const panels = [...group.querySelectorAll(":scope > .code-tab")];
+        if (!panels.some((p) => p.dataset.label === label)) return;
+        panels.forEach((p) => (p.hidden = p.dataset.label !== label));
+        group.querySelectorAll(":scope > .code-tabs-nav button").forEach((b) => {
+          b.setAttribute("aria-selected", b.textContent === label);
+        });
+      });
+    }
+
+    groups.forEach((group) => {
+      const panels = [...group.querySelectorAll(":scope > .code-tab")];
+      const nav = document.createElement("div");
+      nav.className = "code-tabs-nav";
+      nav.setAttribute("role", "tablist");
+      panels.forEach((panel, i) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.setAttribute("role", "tab");
+        button.textContent = panel.dataset.label;
+        button.addEventListener("click", () => {
+          // Keep the clicked tab in place while other groups above it change height.
+          const top = button.getBoundingClientRect().top;
+          select(panel.dataset.label);
+          window.scrollBy(0, button.getBoundingClientRect().top - top);
+          localStorage.setItem(KEY, panel.dataset.label);
+        });
+        nav.appendChild(button);
+        panel.hidden = i !== 0;
+        button.setAttribute("aria-selected", i === 0);
+      });
+      group.prepend(nav);
+      group.classList.add("is-ready");
+    });
+
+    const saved = localStorage.getItem(KEY);
+    if (saved) select(saved);
+  });
+</script>
+{{- end }}

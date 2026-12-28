@@ -1,0 +1,8 @@
+{{- /*
+  A group of tabs. Each child {{< tab "Label" >}} becomes one tab.
+  The tab buttons are built in the browser (see extend_footer.html);
+  without JavaScript every tab is shown, one after another, with its label.
+*/ -}}
+<div class="code-tabs">
+{{ .Inner }}
+</div>

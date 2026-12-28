@@ -1,0 +1,4 @@
+{{- /* One tab inside {{< tabs >}}. Usage: {{< tab "Python" >}} ...markdown... {{< /tab >}} */ -}}
+<div class="code-tab" role="tabpanel" data-label="{{ .Get 0 }}">
+{{ .InnerDeindent | .Page.RenderString (dict "display" "block") }}
+</div>
